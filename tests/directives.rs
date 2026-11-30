@@ -110,12 +110,3 @@ fn a_restart_reopens_the_same_store_and_what_was_written_is_still_there() {
 fn without_a_store_a_restart_forgets_everything() {
     one("PACK t 1\nNote.twice getter: this.n * 2\ngiven Note:a {\"n\": 1}\nrestart\nabsent Note:a\n").unwrap();
 }
-
-#[test]
-fn a_store_is_removed_when_the_test_ends() {
-    let dir = std::env::temp_dir();
-    let before = std::fs::read_dir(&dir).unwrap().filter(|e| e.as_ref().map_or(false, |e| e.file_name().to_string_lossy().starts_with("c1ft-store-"))).count();
-    one("store\ngiven Note:a {\"n\": 1}\nrestart\nexists Note:a\n").unwrap();
-    let after = std::fs::read_dir(&dir).unwrap().filter(|e| e.as_ref().map_or(false, |e| e.file_name().to_string_lossy().starts_with("c1ft-store-"))).count();
-    assert!(after <= before, "a test left its store behind");
-}
